@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/theme-boot.js"></script>
+    <title>Glovaas - Login</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1392ec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101a22",
+                        "foreground-light": "#111827",
+                        "foreground-dark": "#f9fafb",
+                        "subtle-light": "#6b7280",
+                        "subtle-dark": "#9ca3af",
+                        "border-light": "#e5e7eb",
+                        "border-dark": "#374151",
+                        "text-light": "#111518",
+                        "text-dark": "#ffffff",
+                        "text-muted-light": "#617989",
+                        "text-muted-dark": "#a0b3c1",
+                        "card-light": "#ffffff",
+                        "card-dark": "#1a2732"
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .custom-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+        }
+    </style>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body class="font-display">
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black/30 dark:bg-black/50 flex items-center justify-center p-4 z-40">
+        <div class="bg-background-light dark:bg-background-dark rounded-xl shadow-2xl w-full max-w-md">
+            <div class="p-8 text-center">
+                <!-- Close button -->
+                <button id="close-login" class="absolute top-4 right-4 text-subtle-light dark:text-subtle-dark hover:text-foreground-light dark:hover:text-foreground-dark transition-colors focus:outline-none focus:ring-0">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+                
+                <!-- Logo -->
+                <div class="flex justify-center mb-4">
+                    <svg class="h-10 w-10 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M42.4379 44C42.4379 44 36.0744 33.9038 41.1692 24C46.8624 12.9336 42.2078 4 42.2078 4L7.01134 4C7.01134 4 11.6577 12.932 5.96912 23.9969C0.876273 33.9029 7.27094 44 7.27094 44L42.4379 44Z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                
+                <!-- Title -->
+                <h1 class="text-2xl font-bold text-text-light dark:text-text-dark">Welcome to Glovaas</h1>
+                <p class="mt-2 text-text-muted-light dark:text-text-muted-dark">Join a group of like-minded travelers.</p>
+                
+                <!-- Login Options -->
+                <div class="mt-8 space-y-4">
+                    <button id="google-login" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary/10 dark:bg-primary/20 text-text-light dark:text-text-dark font-semibold hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors">
+                        <svg class="custom-icon" fill="currentColor" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M224,128a96,96,0,1,1-21.95-61.09,8,8,0,1,1-12.33,10.18A80,80,0,1,0,207.6,136H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128Z"></path>
+                        </svg>
+                        Continue with Google
+                    </button>
+                    
+                    <button id="email-login" class="w-full px-4 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary/90 transition-colors">
+                        Continue with Email
+                    </button>
+                </div>
+                
+                <!-- Terms -->
+                <p class="mt-6 text-xs text-text-muted-light dark:text-text-muted-dark">
+                    By continuing, you agree to our <a class="text-primary hover:underline" href="#terms">Terms of Service</a> and <a class="text-primary hover:underline" href="#privacy">Privacy Policy</a>.
+                </p>
+                
+                <!-- Sign Up Link -->
+                <p class="mt-4 text-sm text-text-muted-light dark:text-text-muted-dark">
+                    Don't have an account? <a id="show-signup" class="text-primary hover:underline cursor-pointer">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Login Form (Hidden by default) -->
+    <div id="email-form-modal" class="fixed inset-0 bg-black/30 dark:bg-black/50 flex items-center justify-center p-4 z-40 hidden">
+        <div class="bg-background-light dark:bg-background-dark rounded-xl shadow-2xl w-full max-w-md">
+            <div class="p-8">
+                <!-- Close button -->
+                <button id="close-email-form" class="absolute top-4 right-4 text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+                
+                <!-- Back button -->
+                <button id="back-to-login" class="absolute top-4 left-4 text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark transition-colors">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </button>
+                
+                <!-- Logo -->
+                <div class="flex justify-center mb-4">
+                    <svg class="h-10 w-10 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M42.4379 44C42.4379 44 36.0744 33.9038 41.1692 24C46.8624 12.9336 42.2078 4 42.2078 4L7.01134 4C7.01134 4 11.6577 12.932 5.96912 23.9969C0.876273 33.9029 7.27094 44 7.27094 44L42.4379 44Z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                
+                <!-- Title -->
+                <h1 class="text-2xl font-bold text-center text-text-light dark:text-text-dark mb-2">Sign In</h1>
+                <p class="text-center text-text-muted-light dark:text-text-muted-dark mb-8">Enter your email and password to continue</p>
+                
+                <!-- Email Form -->
+                <form id="email-login-form" class="space-y-4">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-text-light dark:text-text-dark mb-2">Email</label>
+                        <input type="email" id="email" name="email" required 
+                               class="w-full px-4 py-3 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                               placeholder="Enter your email">
+                    </div>
+                    
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-text-light dark:text-text-dark mb-2">Password</label>
+                        <div class="relative">
+                            <input type="password" id="password" name="password" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 pr-12"
+                                   placeholder="Enter your password">
+                            <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="remember-me" class="rounded border-border-light dark:border-border-dark text-primary focus:ring-primary">
+                            <span class="ml-2 text-sm text-text-muted-light dark:text-text-muted-dark">Remember me</span>
+                        </label>
+                        <a href="#forgot-password" class="text-sm text-primary hover:underline">Forgot password?</a>
+                    </div>
+                    
+                    <button type="submit" class="w-full px-4 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary/90 transition-colors">
+                        Sign In
+                    </button>
+                </form>
+                
+                <!-- Sign Up Link -->
+                <p class="mt-6 text-center text-sm text-text-muted-light dark:text-text-muted-dark">
+                    Don't have an account? <a id="show-signup-form" class="text-primary hover:underline cursor-pointer">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Form (Hidden by default) -->
+    <div id="signup-form-modal" class="fixed inset-0 bg-black/30 dark:bg-black/50 flex items-center justify-center p-4 z-40 hidden">
+        <div class="bg-background-light dark:bg-background-dark rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <!-- Close button -->
+                <button id="close-signup-form" class="absolute top-4 right-4 text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+                
+                <!-- Back button -->
+                <button id="back-to-login-from-signup" class="absolute top-4 left-4 text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark transition-colors">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </button>
+                
+                <!-- Logo -->
+                <div class="flex justify-center mb-4">
+                    <svg class="h-10 w-10 text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M42.4379 44C42.4379 44 36.0744 33.9038 41.1692 24C46.8624 12.9336 42.2078 4 42.2078 4L7.01134 4C7.01134 4 11.6577 12.932 5.96912 23.9969C0.876273 33.9029 7.27094 44 7.27094 44L42.4379 44Z" fill="currentColor"></path>
+                    </svg>
+                </div>
+                
+                <!-- Title -->
+                <h1 class="text-2xl font-bold text-center text-text-light dark:text-text-dark mb-2">Create Account</h1>
+                <p class="text-center text-text-muted-light dark:text-text-muted-dark mb-8">Join GlobeMates and start your travel journey</p>
+                
+                <!-- Sign Up Form -->
+                <form id="signup-form" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="first-name" class="block text-sm font-medium text-text-light dark:text-text-dark mb-2">First Name</label>
+                            <input type="text" id="first-name" name="firstName" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                   placeholder="First name">
+                        </div>
+                        <div>
+                            <label for="last-name" class="block text-sm font-medium text-text-light dark:text-text-dark mb-2">Last Name</label>
+                            <input type="text" id="last-name" name="lastName" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                   placeholder="Last name">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="signup-email" class="block text-sm font-medium text-text-light dark:text-text-dark mb-2">Email</label>
+                        <input type="email" id="signup-email" name="email" required 
+                               class="w-full px-4 py-3 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                               placeholder="Enter your email">
+                    </div>
+                    
+                    <div>
+                        <label for="signup-password" class="block text-sm font-medium text-text-light dark:text-text-dark mb-2">Password</label>
+                        <div class="relative">
+                            <input type="password" id="signup-password" name="password" required 
+                                   class="w-full px-4 py-3 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50 pr-12"
+                                   placeholder="Create a password">
+                            <button type="button" id="toggle-signup-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-text-dark">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                        <p class="mt-1 text-xs text-text-muted-light dark:text-text-muted-dark">Must be at least 8 characters</p>
+                    </div>
+                    
+                    <div>
+                        <label for="confirm-password" class="block text-sm font-medium text-text-light dark:text-text-dark mb-2">Confirm Password</label>
+                        <input type="password" id="confirm-password" name="confirmPassword" required 
+                               class="w-full px-4 py-3 rounded-lg border border-border-light dark:border-border-dark bg-card-light dark:bg-card-dark text-text-light dark:text-text-dark focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                               placeholder="Confirm your password">
+                    </div>
+                    
+                    <div>
+                        <label class="flex items-start">
+                            <input type="checkbox" id="agree-terms" required class="mt-1 rounded border-border-light dark:border-border-dark text-primary focus:ring-primary">
+                            <span class="ml-2 text-sm text-text-muted-light dark:text-text-muted-dark">
+                                I agree to the <a href="#terms" class="text-primary hover:underline">Terms of Service</a> and <a href="#privacy" class="text-primary hover:underline">Privacy Policy</a>
+                            </span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="w-full px-4 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary/90 transition-colors">
+                        Create Account
+                    </button>
+                </form>
+                
+                <!-- Sign In Link -->
+                <p class="mt-6 text-center text-sm text-text-muted-light dark:text-text-muted-dark">
+                    Already have an account? <a id="show-login-form" class="text-primary hover:underline cursor-pointer">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <button id="dark-mode-toggle" class="fixed top-4 right-4 z-50 rounded-lg px-3 py-2 text-sm font-medium text-text-light hover:bg-primary/10 dark:text-text-dark dark:hover:bg-primary/20 transition-colors bg-card-light dark:bg-card-dark shadow-lg">
+        <span class="material-symbols-outlined">dark_mode</span>
+    </button>
+
+    <!-- JavaScript -->
+    <!-- <script src="js/main.js"></script> -->
+    <script src="js/login.js"></script>
+</body>
+</html>

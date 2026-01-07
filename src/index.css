@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* GlobeMates Custom Styles */
+
+/* Theme variables and base colors */
+:root {
+    /* Brand */
+    --primary: #1392ec;
+
+    /* Light theme (default) */
+    --background: #ffffff;
+    --background-light: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --card-light: #ffffff;
+    --card-dark: #111827;
+    --border-light: #e5e7eb;
+    --border-dark: #374151;
+}
+
+/* Dark theme overrides */
+.dark {
+    --background: #0b1220;
+    --background-dark: #0b1220;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+}
+
+/* Base page colors */
+body {
+    background-color: var(--background);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background-light);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #0d7bc7;
+}
+
+.dark ::-webkit-scrollbar-track {
+    background: var(--background-dark);
+}
+
+/* Remove outlines from buttons */
+button {
+    outline: none;
+}
+
+button:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+button::-moz-focus-inner {
+    border: 0;
+}
+
+/* Remove outlines from links */
+a,
+a:focus,
+a:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Profile picture styling */
+.profile-pic-btn::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, var(--primary), #0ea5e9);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.profile-pic-btn:hover::before {
+    opacity: 1;
+}
+
+/* Loading animation */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInMessage {
+    from {
+        transform: translateX(-20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* Leaflet popup styles */
+.leaflet-popup-content-wrapper {
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.dark .leaflet-popup-content-wrapper {
+    background-color: #1f2937;
+    color: #ffffff;
+}
+
+.dark .leaflet-popup-tip {
+    background-color: #1f2937;
+}
+

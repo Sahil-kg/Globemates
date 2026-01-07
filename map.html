@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobeMates - Map</title>
+    <script src="js/theme-boot.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        html, body { height: 100%; }
+        #map { height: 100%; width: 100%; }
+        
+        /* Prevent background flash during theme changes */
+        .leaflet-tile {
+            transition: opacity 0.1s ease-in-out;
+        }
+        
+        /* Smooth theme transitions */
+        * {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+    </style>
+</head>
+<body class="font-display">
+    <header class="flex items-center justify-between h-16 px-4 border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+        <a href="index.html" class="inline-flex items-center gap-2 text-gray-800 dark:text-gray-200 hover:text-primary dark:hover:text-primary transition-colors">
+            <span class="material-symbols-outlined">arrow_back</span>
+            Back
+        </a>
+        <form id="map-search-form" class="flex items-center gap-2">
+            <input id="map-destination" class="w-72 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-gray-800 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50" placeholder="Search for a place..." type="text"/>
+            <button class="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white shadow-md hover:bg-primary/90 transition-colors" type="submit">Search</button>
+        </form>
+        <div class="flex items-center gap-3">
+            <button id="dark-mode-toggle" class="rounded-lg px-3 py-2 text-sm font-medium text-gray-800 dark:text-gray-200 hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors">
+                <span class="material-symbols-outlined">dark_mode</span>
+            </button>
+            
+            <!-- Profile section (shown when logged in) -->
+            <div id="profile-section" class="flex items-center gap-3 hidden">
+                <button id="profile-pic-btn" class="relative w-12 h-12 rounded-full bg-white dark:bg-gray-800 border-2 border-primary shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer overflow-hidden group">
+                    <div id="profile-pic-display" class="w-full h-full bg-cover bg-center rounded-full"></div>
+                    <span id="profile-initials" class="absolute inset-0 flex items-center justify-center bg-primary text-white font-bold text-sm group-hover:bg-primary/90 transition-colors"></span>
+                </button>
+                <button id="logout-btn" class="rounded-lg px-4 py-2 text-sm font-bold text-gray-800 dark:text-gray-200 hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+    <div class="relative" style="height: calc(100vh - 64px)">
+        <div id="map" class="absolute inset-0"></div>
+
+        <!-- Floating controls (zoom and locate) -->
+        <div class="absolute bottom-4 right-4 flex flex-col gap-2 z-10">
+            <div class="flex flex-col rounded-lg shadow-lg">
+                <button id="zoom-in" class="flex size-12 items-center justify-center rounded-t-lg bg-white dark:bg-gray-800 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <span class="material-symbols-outlined">add</span>
+                </button>
+                <button id="zoom-out" class="flex size-12 items-center justify-center rounded-b-lg bg-white dark:bg-gray-800 text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <span class="material-symbols-outlined">remove</span>
+                </button>
+            </div>
+            <button id="locate-btn" class="flex size-12 items-center justify-center rounded-lg bg-white dark:bg-gray-800 text-gray-800 dark:text-white shadow-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                <span class="material-symbols-outlined">navigation</span>
+            </button>
+        </div>
+
+        <!-- Bottom sheet with sample groups -->
+        <div class="absolute inset-x-0 bottom-0 max-h-[75vh] flex flex-col bg-background-light dark:bg-background-dark rounded-t-xl shadow-[0_-10px_30px_rgba(0,0,0,0.1)] dark:shadow-[0_-10px_30px_rgba(0,0,0,0.3)] z-10">
+            <div class="flex justify-center py-3">
+                <div class="w-10 h-1.5 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+            </div>
+            <div class="overflow-y-auto px-4 pb-4">
+                <h1 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Groups planning trips near your search</h1>
+
+                <div class="mb-2">
+                    <div class="flex items-center gap-4">
+                        <img alt="Adventure Seekers group avatar" class="w-14 h-14 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc0QgWIfgPjr2zEuNsDv9m9Os4vtDFvmOoMJgpaehZeRiJl1zsVhIFYZK8EYOyc3IIt3lzzz5ropfmmniWBqdMtvtLbf_Fpq_B6ul4sQVRSA0xf3sqGGednwIF9Nv2zQrTjwBOAIkgm1OKs4JP1FqL-bKoPb5d_QdMvV20qCtT2cHGnNvOmlO3AmyytJxjUUys1ADcb4Tsaz6W0O8o0sPqm8hOAHG_SKUq4AFH0jObKac-UFQdRjai2ZrPdJSY2AEv7S2Ctl8-x4E"/>
+                        <div class="flex-grow">
+                            <p class="font-bold text-gray-900 dark:text-white">Adventure Seekers</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Trip probability: 80%</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button class="flex items-center gap-2 h-10 px-4 rounded-lg bg-primary text-white text-sm font-bold tracking-wide hover:bg-primary/90 transition-colors">
+                            <span class="material-symbols-outlined">forum</span>
+                            <span>Chat</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="border-b border-gray-200 dark:border-gray-700 my-2"></div>
+
+                <div class="mb-2">
+                    <div class="flex items-center gap-4">
+                        <img alt="City Explorers group avatar" class="w-14 h-14 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNTRX2cakT5Qfaa3UVxLX7j9neS47oGn3EqIcPuI1m1excJ34smqHKAYeWWJ9tj9kVP0v04Yj0B3q76OKy8XlZgrsV6DXwJaEAHu-XGmH6jU9eIKtADK8kr1ZhYyQzQvuESUmUdr5RBte2hagjwY5jVlWTmonFTuk8Ph0BRRnUluQa2qvGKn6y29upR2wehK71o7c12KFQLUmQWJjbBPEU9yr49d7Dwf8THF_Ei59LYc3sLCtZJweSyV492Z_rSt0QxN-eHAFyHGM"/>
+                        <div class="flex-grow">
+                            <p class="font-bold text-gray-900 dark:text-white">City Explorers</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Trip probability: 65%</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button class="flex items-center gap-2 h-10 px-4 rounded-lg bg-primary text-white text-sm font-bold tracking-wide hover:bg-primary/90 transition-colors">
+                            <span class="material-symbols-outlined">forum</span>
+                            <span>Chat</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="border-b border-gray-200 dark:border-gray-700 my-2"></div>
+
+                <div class="mb-2">
+                    <div class="flex items-center gap-4">
+                        <img alt="Golden Gate Getaway group avatar" class="w-14 h-14 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDT_kUArQ0HFAhzNGehsoH83izIOtKPHwF3cz1C2Syd1sR3zPwrWsxKmuq4S0hI0i4Uep6kZbdMbGMdfG_vgDly7s7thsx2_eKjAkop2zFArxPUMjePW3pvBhQDKEbFjG3jyt9IX70ngSZJeVYjS1CtgX-n19VR4X5WfK76mly7Df3DAf_pJ-lUJw1o9Kp0jOuHQilbtNdZP7UIOncNsKVZB6pJ6aVP3uIJlI26PRhXpdEkaYnpk-H9oA1BXa578CLixxSPTEpy8Yw"/>
+                        <div class="flex-grow">
+                            <p class="font-bold text-gray-900 dark:text-white">Golden Gate Getaway</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Trip probability: 90%</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button class="flex items-center gap-2 h-10 px-4 rounded-lg bg-primary text-white text-sm font-bold tracking-wide hover:bg-primary/90 transition-colors">
+                            <span class="material-symbols-outlined">forum</span>
+                            <span>Chat</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Create Group Modal -->
+        <div id="create-group-modal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+            <div class="flex min-h-screen items-center justify-center p-4">
+                <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onclick="closeCreateGroupModal()"></div>
+                <div class="relative bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-md p-6 z-10">
+                    <button onclick="closeCreateGroupModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Create New Group</h2>
+                    <form id="create-group-form" onsubmit="handleCreateGroup(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Group Name *</label>
+                            <input type="text" id="group-name" required class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-gray-900 dark:text-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50" placeholder="Enter group name"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+                            <textarea id="group-description" rows="3" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-4 py-2 text-gray-900 dark:text-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50" placeholder="Tell others about your group..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Trip Probability (%)</label>
+                            <input type="range" id="trip-probability" min="0" max="100" value="50" class="w-full" oninput="document.getElementById('probability-value').textContent = this.value"/>
+                            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                <span>0%</span>
+                                <span id="probability-value" class="font-bold text-primary">50%</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Location *</label>
+                            <input type="text" id="group-location" required readonly class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-600 px-4 py-2 text-gray-900 dark:text-white"/>
+                        </div>
+                        <div class="flex gap-3 mt-6">
+                            <button type="button" onclick="closeCreateGroupModal()" class="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">Cancel</button>
+                            <button type="submit" class="flex-1 rounded-lg bg-gradient-to-r from-primary to-purple-600 px-4 py-2 text-sm font-bold text-white shadow-md hover:opacity-90 transition-opacity">Create Group</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+    <script src="js/map.js"></script>
+</body>
+</html>
+
+

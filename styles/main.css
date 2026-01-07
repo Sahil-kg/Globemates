@@ -1,0 +1,617 @@
+/* GlobeMates Custom Styles */
+
+/* Theme variables and base colors */
+:root {
+    /* Brand */
+    --primary: #1392ec;
+
+    /* Light theme (default) */
+    --background: #ffffff;
+    --background-light: #f8fafc; /* used in scrollbars */
+    --text: #0f172a; /* slate-900 */
+    --muted: #475569; /* slate-600 */
+    --card-light: #ffffff;
+    --card-dark: #111827; /* fallback for dark utility */
+    --border-light: #e5e7eb;
+    --border-dark: #374151;
+}
+
+/* Dark theme overrides */
+.dark {
+    --background: #0b1220;
+    --background-dark: #0b1220; /* used in scrollbars */
+    --text: #e5e7eb; /* slate-200 */
+    --muted: #9ca3af;
+}
+
+/* Base page colors that respond to variables above */
+body {
+    background-color: var(--background);
+    color: var(--text);
+}
+
+/* Minimal utility classes used by JS-created elements */
+.bg-white { background-color: #ffffff; }
+.dark .bg-card-dark { background-color: var(--card-dark); }
+.border-border-light { border-color: var(--border-light); }
+.dark .border-border-dark { border-color: var(--border-dark); }
+
+/* Smooth scrolling for anchor links */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background-light);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #0d7bc7;
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-track {
+    background: var(--background-dark);
+}
+
+/* Loading animation for images */
+img {
+    transition: opacity 0.3s ease;
+}
+
+img[src=""] {
+    opacity: 0;
+}
+
+/* Enhanced hover effects */
+.group:hover .group-hover\:scale-110 {
+    transform: scale(1.1);
+}
+
+/* Smooth transitions for all interactive elements */
+* {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+}
+
+/* Custom focus styles */
+input:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Remove outlines from all buttons */
+button {
+    outline: none;
+}
+
+button:focus {
+    outline: none !important;
+    box-shadow: none !important; /* override Tailwind ring */
+}
+
+/* Remove default browser focus inner on Firefox for buttons */
+button::-moz-focus-inner {
+    border: 0;
+}
+
+/* Profile picture styling */
+#profile-pic-btn {
+    position: relative;
+}
+
+#profile-pic-btn::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, var(--primary), #0ea5e9);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+#profile-pic-btn:hover::before {
+    opacity: 1;
+}
+
+/* Ensure profile picture displays correctly */
+#profile-pic-display {
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Profile initials styling */
+#profile-initials {
+    border-radius: 50%;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+/* Ensure search buttons are always visible */
+#map-search-form button[type="submit"],
+#search-form button[type="submit"] {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Map search form styling */
+#map-search-form {
+    display: flex !important;
+    visibility: visible !important;
+}
+
+/* Remove outlines from links (anchor elements) */
+a,
+a:focus,
+a:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Search form enhancements */
+#search-form {
+    position: relative;
+}
+
+#search-form input:focus {
+    box-shadow: 0 0 0 3px rgba(19, 146, 236, 0.1);
+}
+
+/* Dark mode toggle button */
+#dark-mode-toggle {
+    position: relative;
+    overflow: hidden;
+}
+
+#dark-mode-toggle::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(19, 146, 236, 0.1);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease;
+}
+
+#dark-mode-toggle:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+#dark-mode-toggle:focus {
+    outline: none; /* removes default browser bounding box */
+}
+
+/* Card hover effects */
+.card-hover {
+    transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.dark .card-hover:hover {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Destination cards */
+.destination-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.destination-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(19, 146, 236, 0.1) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+    z-index: 1;
+}
+
+.destination-card:hover::before {
+    transform: translateX(100%);
+}
+
+/* Story cards animation */
+.story-card {
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+.story-card:nth-child(1) { animation-delay: 0.1s; }
+.story-card:nth-child(2) { animation-delay: 0.2s; }
+.story-card:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile menu styles */
+.mobile-menu {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+}
+
+.mobile-menu.open {
+    transform: translateX(0);
+}
+
+/* Loading states */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* Responsive typography */
+@media (max-width: 640px) {
+    h1 {
+        font-size: 2.5rem;
+        line-height: 1.1;
+    }
+    
+    h2 {
+        font-size: 2rem;
+    }
+    
+    .hero-section {
+        min-height: 50vh;
+    }
+}
+
+/* Print styles */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    
+    body {
+        background: white !important;
+        color: black !important;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --primary: #0066cc;
+        --text-light: #000000;
+        --text-dark: #ffffff;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* Custom utility classes */
+.text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.backdrop-blur-custom {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, var(--primary), #0d7bc7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Error states */
+.error {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+.error-message {
+    color: #ef4444;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* Success states */
+.success {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1) !important;
+}
+
+.success-message {
+    color: #10b981;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* Login Page Styles */
+.login-modal {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.login-card {
+    animation: slideInUp 0.3s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Form animations */
+.form-field {
+    transition: all 0.2s ease;
+}
+
+.form-field:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(19, 146, 236, 0.15);
+}
+
+/* Button hover effects */
+.login-button {
+    position: relative;
+    overflow: hidden;
+}
+
+.login-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.login-button:hover::before {
+    left: 100%;
+}
+
+/* Password toggle button */
+.password-toggle {
+    transition: color 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: var(--primary);
+}
+
+/* Modal transitions */
+.modal-enter {
+    opacity: 0;
+    transform: scale(0.9);
+}
+
+.modal-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.modal-exit {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.modal-exit-active {
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Loading states */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Success notification */
+.success-notification {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Error states for login forms */
+.login-error {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+.login-error-message {
+    color: #ef4444;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Responsive login forms */
+@media (max-width: 640px) {
+    .login-modal {
+        padding: 1rem;
+    }
+    
+    .login-card {
+        margin: 0;
+        border-radius: 0.75rem;
+    }
+    
+    .form-field {
+        font-size: 16px; /* Prevent zoom on iOS */
+    }
+}
+
+/* High contrast mode for login */
+@media (prefers-contrast: high) {
+    .login-button {
+        border: 2px solid currentColor;
+    }
+    
+    .form-field {
+        border-width: 2px;
+    }
+}
+
+/* Chatbot Animations */
+@keyframes bounce {
+    0%, 20%, 53%, 80%, 100% {
+        transform: translate3d(0,0,0);
+    }
+    40%, 43% {
+        transform: translate3d(0, -8px, 0);
+    }
+    70% {
+        transform: translate3d(0, -4px, 0);
+    }
+    90% {
+        transform: translate3d(0, -2px, 0);
+    }
+}
+
+.animate-bounce {
+    animation: bounce 1s infinite;
+}
+
+/* Chatbot specific styles */
+#chatbot-container {
+    animation: slideInUp 0.3s ease-out;
+}
+
+#chatbot-window {
+    animation: fadeInScale 0.2s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        transform: translateY(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInScale {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Chatbot message animations */
+.chat-message {
+    animation: slideInMessage 0.3s ease-out;
+}
+
+@keyframes slideInMessage {
+    from {
+        transform: translateX(-20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Ensure chatbot is above other elements */
+#chatbot-container {
+    z-index: 9999 !important;
+}
+
+#chatbot-window {
+    z-index: 9999 !important;
+}
